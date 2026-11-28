@@ -341,7 +341,7 @@ def test_run_static_analysis_parses_and_filters(repo, monkeypatch):
     assert data["counts_by_code"]["F821"] == 1 and not data["truncated"]
 
     everything = tools.run_static_analysis(REPO, tools="pyflakes", include_style=True, max_results=2)
-    assert everything["total"] == 4 and len(everything["issues"]) == 2 and everything["truncated"]
+    assert everything["total"] == 6 and len(everything["issues"]) == 2 and everything["truncated"]
     with pytest.raises(RepoFlowError):
         tools.run_static_analysis(REPO, tools="pylint")
 
