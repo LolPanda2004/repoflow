@@ -216,10 +216,7 @@ def test_parse_mypy():
         ("pkg/d.py", 8, "note", "note"),
     ]
     assert issues[0]["message"].startswith("Incompatible return value")
-    assert (
-        issues[3]["message"]
-        == "Function is missing a type annotation for one or more arguments"
-    )
+    assert issues[3]["message"] == "Function is missing a type annotation for one or more arguments"
     assert issues[5]["message"] == 'In function "run":'
 
 
