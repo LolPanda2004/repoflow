@@ -241,19 +241,31 @@ def bug_location(traceback_text: str, roots: tuple[str, ...]) -> Location | None
 
 # ---------------------------------------------------------------- static analysis
 
-# pyflakes has no codes; map messages to the flake8 F-codes people know.
+# pyflakes has no codes map messages to the flake8 F-codes people know.
 _PYFLAKES_CODES: list[tuple[str, str]] = [
     ("imported but unused", "F401"),
+    ("shadowed by loop variable", "F402"),
     ("unable to detect undefined names", "F403"),
+    ("from __future__ imports must occur", "F404"),
     ("may be undefined, or defined from star imports", "F405"),
-    ("redefinition of unused", "F811"),
-    ("undefined name", "F821"),
-    ("local variable", "F841"),
     ("f-string is missing placeholders", "F541"),
+    ("repeated", "F601"),
+    ("two starred expressions", "F622"),
+    ("assertion is always true", "F631"),
+    ("compare constant literals", "F632"),
+    ("continue not properly in loop", "F701"),
+    ("break outside loop", "F702"),
+    ("yield outside function", "F704"),
+    ("return outside function", "F706"),
+    ("redefinition of unused", "F811"),
+    ("list comprehension redefines", "F812"),
+    ("undefined name in __all__", "F822"),
+    ("undefined name", "F821"),
+    ("referenced before assignment", "F823"),
+    ("duplicate argument", "F831"),
+    ("local variable", "F841"),
     ("is assigned to but never used", "F841"),
     ("syntax", "E999"),
-    ("compare constant literals", "F632"),
-    ("duplicate argument", "F831"),
 ]
 STYLE_CODES = frozenset({"F401", "F403", "F405", "F541", "F841"})
 
@@ -261,8 +273,8 @@ _PYFLAKES_LINE = re.compile(
     r"^(?P<file>(?:[A-Za-z]:)?[^:\n]+?):(?P<line>\d+):(?:(?P<col>\d+):?)? (?P<msg>.+)$"
 )
 _MYPY_LINE = re.compile(
-    r"^(?P<file>(?:[A-Za-z]:)?[^:\n]+?\.pyi?):(?P<line>\d+):(?:\d+:)? (?P<sev>error|note|warning): "
-    r"(?P<msg>.+?)(?:  \[(?P<code>[\w-]+)\])?$"
+    r"^(?P<file>(?:[A-Za-z]:)?[^:\n]+?\.pyi?):(?P<line>\d+):(?:\d+:)* (?P<sev>error|note|warning): "
+    r"(?P<msg>.+?)(?:\s+\[(?P<code>[\w-]+)\])?$"
 )
 
 
@@ -271,7 +283,7 @@ def pyflakes_code(message: str) -> str:
     for needle, code in _PYFLAKES_CODES:
         if needle in low:
             return code
-    return "F"
+    return ""
 
 
 def parse_pyflakes(text: str) -> list[dict]:
