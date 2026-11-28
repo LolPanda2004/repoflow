@@ -347,7 +347,8 @@ def run_static_analysis(
         issues = [i for i in issues if not _is_style(i)]
     counts: dict[str, int] = {}
     for i in issues:
-        counts[i["code"]] = counts.get(i["code"], 0) + 1
+        key = i["code"] or i["tool"]
+        counts[key] = counts.get(key, 0) + 1
     cap = max(1, max_results)
     return {
         "commit": head_commit(root),
