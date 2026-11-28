@@ -340,7 +340,7 @@ def test_run_static_analysis_parses_and_filters(repo, monkeypatch):
     pyflakes_cmd = next(c for c in calls if c[2] == "pyflakes")
     assert pyflakes_cmd[3:] == ["calc", "tests"]
     codes = sorted(i["code"] for i in data["issues"])
-    assert codes == ["F811", "F821", "name-defined", "return-value"]
+    assert codes == ["", "F402", "F811", "F821", "arg-type", "name-defined", "no-untyped-def", "return-value"]
     assert data["counts_by_code"]["F821"] == 1 and not data["truncated"]
 
     everything = tools.run_static_analysis(REPO, tools="pyflakes", include_style=True, max_results=2)
