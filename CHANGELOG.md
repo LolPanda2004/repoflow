@@ -8,6 +8,10 @@ Add your change under **Unreleased** when users will notice it.
 
 ## [Unreleased]
 
+### Added
+
+- docs: add a Configuration section listing all environment variables (#1)
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

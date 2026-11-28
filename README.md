@@ -79,6 +79,26 @@ Start with a small Python repo:
 > Run its tests in the sandbox and explain any failure as a teaching card.
 ```
 
+## Configuration
+
+RepoFlow reads several environment variables. All knobs live in `src/repoflow/core/config.py`:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `REPOFLOW_WORKSPACE` | `~/repoflow-workspace` (`Path.home() / "repoflow-workspace"`) | Where repos are cloned via `workspace_dir()`. Override with `REPOFLOW_WORKSPACE=/path`. |
+| `REPOFLOW_SANDBOX` | `docker` (`os.environ.get("REPOFLOW_SANDBOX", "docker").lower()`) | Mode for running repo code: `docker` (isolated container, default), `local` (host, NOT isolated), or `off`. |
+| `REPOFLOW_TIMEOUT_S` | `900` (`int(os.environ.get("REPOFLOW_TIMEOUT_S", "900"))`) | Command timeout in seconds for sandboxed runs. |
+| `REPOFLOW_DOCKER_IMAGE` | `python:3.12-slim` (`os.environ.get("REPOFLOW_DOCKER_IMAGE", DEFAULT_IMAGE)` where `DEFAULT_IMAGE = "python:3.12-slim"`) | Image used for sandboxed runs. |
+| `GITHUB_TOKEN` / `GH_TOKEN` | Optional (falls back to `gh auth token`) | Credentials for the read-only GitHub API. Falls back to `gh auth token` if neither is set. |
+
+`local` mode is **not isolated**: repo code runs directly on your machine, so prefer `docker` for untrusted repos.
+
+Example of passing a variable with the MCP client:
+
+```bash
+claude mcp add repoflow -- repoflow -e REPOFLOW_SANDBOX=local -e REPOFLOW_WORKSPACE=/custom/workspace
+```
+
 ## How it works
 
 ```text
