@@ -69,7 +69,10 @@ jobs:
                   if no_ai == used_ai:
                       errors.append("AI use: tick exactly one box: 'did not use' or 'used' AI tools.")
                   if used_ai:
-                      m = re.search(r"^\s*AI tools and what they did:(.*)$", ai, flags=re.M | re.I)
+                      # The answer may be on the same line or on the lines below (up to the next checkbox).
+                      m = re.search(
+                          r"^\s*AI tools and what they did:(.*?)(?=^\s*[-*]\s*\[|\Z)", ai, flags=re.M | re.I | re.S
+                      )
                       if not m or not m.group(1).strip():
                           errors.append("AI use: after 'AI tools and what they did:' say which tools and what they did.")
                   if not ticked(r"I read, understand and can explain every line"):
