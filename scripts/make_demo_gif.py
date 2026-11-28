@@ -62,9 +62,11 @@ def run() -> None:
         out["run_static_analysis"] = discover.run_static_analysis(REPO, tools="pyflakes", include_style=True)
     issue = pick_issue(out["run_static_analysis"])
     if issue:
+        code = issue.get("code", "")
+        prefix = f"{code}: " if len(code) > 1 else ""
         f = teach.record_finding(
             REPO,
-            title=f"{issue.get('code', '')} {issue.get('message', '')}".strip()[:80],
+            title=f"{prefix}{issue.get('message', '')}".strip()[:80],
             source="static",
             file=issue.get("file"),
             line=issue.get("line"),
