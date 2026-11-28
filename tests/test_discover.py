@@ -67,12 +67,17 @@ PYFLAKES_OUT = """pkg/a.py:1:1: 'os' imported but unused
 pkg/a.py:5:12: undefined name 'foo'
 pkg\\b.py:3:5: local variable 'x' is assigned to but never used
 pkg/b.py:9:1: redefinition of unused 'bar' from line 2
+more_itertools/more.py:28:13: import 'e' from line 28 shadowed by loop variable
+pkg/c.py:14:9: unexpected error with colon: detail here
 not a pyflakes line
 """
 
 MYPY_OUT = """pkg/a.py:10: error: Incompatible return value type (got "int", expected "str")  [return-value]
 pkg/a.py:11: note: See https://mypy.rtfd.io
 pkg/c.py:3:5: error: Name "y" is not defined  [name-defined]
+more_itertools/more.py:42:1: error: Function is missing a type annotation for one or more arguments [no-untyped-def]
+pkg/d.py:7:1:12: error: Argument 1 to "parse" has incompatible type "int"; expected "str"  [arg-type]
+pkg/d.py:8: note: In function "run":
 """
 
 
@@ -192,7 +197,11 @@ def test_parse_pyflakes_codes():
         ("pkg/a.py", 5, "F821"),
         ("pkg/b.py", 3, "F841"),
         ("pkg/b.py", 9, "F811"),
+        ("more_itertools/more.py", 28, "F402"),
+        ("pkg/c.py", 14, ""),
     ]
+    assert issues[4]["message"] == "import 'e' from line 28 shadowed by loop variable"
+    assert issues[5]["message"] == "unexpected error with colon: detail here"
     assert all(i["tool"] == "pyflakes" for i in issues)
 
 
@@ -202,8 +211,16 @@ def test_parse_mypy():
         ("pkg/a.py", 10, "return-value", "error"),
         ("pkg/a.py", 11, "note", "note"),
         ("pkg/c.py", 3, "name-defined", "error"),
+        ("more_itertools/more.py", 42, "no-untyped-def", "error"),
+        ("pkg/d.py", 7, "arg-type", "error"),
+        ("pkg/d.py", 8, "note", "note"),
     ]
     assert issues[0]["message"].startswith("Incompatible return value")
+    assert (
+        issues[3]["message"]
+        == "Function is missing a type annotation for one or more arguments"
+    )
+    assert issues[5]["message"] == 'In function "run":'
 
 
 def test_classify():
