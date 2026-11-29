@@ -10,7 +10,7 @@ Add your change under **Unreleased** when users will notice it.
 
 ### Added
 
-- Contributors wall in the README (contrib.rocks); it updates by itself after each merged PR.
+- Contributors card in the README: avatar, name and merged PRs for each contributor, redrawn by a GitHub Action after every merge (replaces contrib.rocks, which lagged behind).
 - Documentation for configuring RepoFlow Lite with other MCP clients, including stdio setup, Windows executable paths, and sandbox options.
 - Demo GIF in the README (`docs/assets/demo.gif`), made from a real run on more-itertools, plus `scripts/make_demo_gif.py` to regenerate it.
 
