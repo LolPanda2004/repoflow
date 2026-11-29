@@ -13,6 +13,10 @@ Add your change under **Unreleased** when users will notice it.
 - Documentation for configuring RepoFlow Lite with other MCP clients, including stdio setup, Windows executable paths, and sandbox options.
 - Demo GIF in the README (`docs/assets/demo.gif`), made from a real run on more-itertools, plus `scripts/make_demo_gif.py` to regenerate it.
 
+### Changed / fixed
+
+- Static analysis parsing for `pyflakes` and `mypy`: capture real mypy `[error-code]` values preserve full messages map additional pyflakes codes such as `F402`, and avoid stray single-letter `F` prefixes in finding titles.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
