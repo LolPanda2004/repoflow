@@ -1,0 +1,47 @@
+name: Contributors card
+
+# After each merge to main, redraw the README contributors card (avatar, name, merged PRs)
+# and push it to the "contributors" branch. main is protected, so the card lives on its own branch.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contributors-card
+  cancel-in-progress: false
+
+jobs:
+  card:
+    name: update contributors card
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Draw the card
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/update_contributors.py "$GITHUB_REPOSITORY" "$RUNNER_TEMP/contributors.svg"
+      - name: Push it to the contributors branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin contributors >/dev/null; then
+            git fetch --depth=1 origin contributors
+            git switch -C contributors FETCH_HEAD
+          else
+            git switch --orphan contributors
+          fi
+          cp "$RUNNER_TEMP/contributors.svg" contributors.svg
+          git add contributors.svg
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -m "chore: update contributors card"
+          git push origin contributors

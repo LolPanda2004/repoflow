@@ -183,10 +183,10 @@ Questions and ideas go in [GitHub Discussions](https://github.com/LolPanda2004/r
 
 ### Contributors
 
-Thank you to everyone who has helped make RepoFlow better!
+Thank you to everyone who has helped make RepoFlow better! The card below shows each contributor and the PRs they got merged. It updates by itself after every merge.
 
 <a href="https://github.com/LolPanda2004/repoflow/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LolPanda2004/repoflow" alt="RepoFlow contributors" />
+  <img src="https://raw.githubusercontent.com/LolPanda2004/repoflow/contributors/contributors.svg" alt="RepoFlow contributors and the pull requests they got merged" />
 </a>
 
 ### Code of Conduct
