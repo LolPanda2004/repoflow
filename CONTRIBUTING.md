@@ -228,6 +228,14 @@ AI tools are allowed. This project is about contributing **well** with them, so 
 4. **No low-effort AI PRs.** Mass changes nobody asked for, auto-generated "fixes" with no issue, unreviewed AI output, or PRs opened by an agent with no human review will be closed.
 5. **You own it.** You are responsible for the correctness and license of what you submit.
 
+**If an AI tool or agent opens the PR for you**, this is exactly what it should do:
+
+1. Open the PR with `gh pr create --template PULL_REQUEST_TEMPLATE.md`, or paste the [PR template](#pr-template-copy-and-paste) into the description. Keep every heading.
+2. Use a Conventional Commit title and fill in "What does this PR do?", "Why?" and "How was it tested?" with what really happened. Say which checks were **not** run and why.
+3. Tick "I **used** AI tools" and fill in "AI tools and what they did:".
+4. Tick only the boxes that are true. Leave the rest empty.
+5. **Leave the last box empty:** "I read, understand and can explain every line in this PR, and I tested it myself". Only the human can promise that. `pr-checks` stays red until the human reviews the change and ticks it. This is on purpose.
+
 PRs that skip disclosure may be closed. It's not a punishment; it keeps review time fair for everyone.
 
 ## Questions
