@@ -181,6 +181,14 @@ Contributions are welcome, from typo fixes to new tools.
 
 Questions and ideas go in [GitHub Discussions](https://github.com/LolPanda2004/repoflow/discussions).
 
+### Contributors
+
+Thank you to everyone who has helped make RepoFlow better!
+
+<a href="https://github.com/LolPanda2004/repoflow/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=LolPanda2004/repoflow" alt="RepoFlow contributors" />
+</a>
+
 ### Code of Conduct
 
 This project follows the [Contributor Covenant](https://www.contributor-covenant.org/). See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
