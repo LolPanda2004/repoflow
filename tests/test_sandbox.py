@@ -86,3 +86,32 @@ def test_status_local_warns(local_env):
     s = tools.status()
     assert s["mode"] == "local" and s["docker_available"] is None
     assert any("NOT isolated" in w for w in s["warnings"])
+
+
+@pytest.mark.parametrize("mode", ["local", "docker"])
+@pytest.mark.parametrize("native_groups", [True, False])
+def test_ensure_env_installs_test_groups(tmp_path, monkeypatch, mode, native_groups):
+    from repoflow.core.proc import ProcResult
+
+    monkeypatch.setenv("REPOFLOW_SANDBOX", mode)
+    monkeypatch.setattr(docker, "env_ready", lambda _: True)
+    (tmp_path / "pyproject.toml").write_text(
+        '[dependency-groups]\nTests = [{include-group = "fixtures"}]\n'
+        'fixtures = ["freezegun>=1"]\ndev = ["ruff"]\ndocs = ["sphinx"]\n',
+        encoding="utf-8",
+    )
+    commands = []
+
+    def record(cmd, *args, **kwargs):
+        commands.append(cmd[3:])
+        # Exercise the existing retry without extras as well.
+        failed = cmd[-1] == ".[test]"
+        return ProcResult(cmd, int(failed), "  --group <group>" if native_groups else "", "", 0)
+
+    monkeypatch.setattr(docker, "run" if mode == "local" else "_run_docker", record)
+    assert docker.ensure_env(tmp_path).ok
+    assert ["install", "-q", "-e", "."] in commands
+    if native_groups:
+        assert commands[-1] == ["install", "-q", "pytest", "coverage", "--group", "Tests", "--group", "dev"]
+    else:
+        assert commands[-1] == ["install", "-q", "pytest", "coverage", "freezegun>=1", "ruff"]

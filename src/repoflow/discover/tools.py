@@ -169,6 +169,7 @@ def setup_environment(repo: str, extras: str = "test") -> dict:
 
     Call this once per repo before run_tests, run_static_analysis or detect_flaky_tests.
     `extras` is a comma-separated list of pip extras (e.g. "test" or "test,dev"); "" installs none.
+    Test, tests, and dev dependency groups from pyproject.toml are installed in addition to extras.
     Returns {ok, output (trimmed), next_steps}.
     """
     root = ensure_cloned(repo)
