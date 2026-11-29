@@ -5,6 +5,17 @@ This guide is short on purpose. If something is unclear, ask in [Discussions](ht
 
 **Quick links:** [Rules](#the-rules-short-version) · [Dev setup](#dev-setup) · [Tests](#running-tests) · [Code style](#code-style) · [PR process](#branches-commits-and-pull-requests) · [Adding a tool](#adding-a-new-tool-or-module) · [AI policy](#ai-assisted-contributions)
 
+> [!IMPORTANT]
+> **Most PRs fail the `pr-checks` job for the same reasons.** Before you open a PR, make sure the description has:
+>
+> 1. A **Conventional Commit title**, like `docs: add a Troubleshooting section`.
+> 2. One or two sentences under **"What does this PR do?"**.
+> 3. **Exactly one** of the two AI boxes ticked: "did **not** use" or "**used**" AI tools.
+> 4. If you used AI: a filled-in **"AI tools and what they did:"** line.
+> 5. The last box ticked: **"I read, understand and can explain every line in this PR, and I tested it myself"**. This is the one people forget most.
+>
+> Opening the PR with `gh` or an AI tool? Those skip the template. Use `gh pr create --template PULL_REQUEST_TEMPLATE.md`, or copy the [PR template](#pr-template-copy-and-paste) below. If the check fails, just edit the description; no new commit is needed.
+
 ---
 
 ## The rules (short version)
@@ -104,6 +115,58 @@ Beyond what ruff checks, match the code around you:
 8. Link the issue (`Fixes #123`).
 9. Expect review comments. Push follow-up commits and reply to each comment.
 
+### PR template (copy and paste)
+
+The same text as [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md). Paste it into the PR description and fill in every part:
+
+````markdown
+<!--
+Thanks for contributing to RepoFlow Lite! Please read CONTRIBUTING.md first.
+- PR title must be a Conventional Commit: "fix: ...", "feat: ...", "docs: ...", "test: ...", "refactor: ...", "chore: ...".
+- One change per PR. Small and focused.
+- The "pr-checks" CI job checks the title, "What does this PR do?" and "AI use". Keep the headings.
+-->
+
+## What does this PR do?
+
+<!-- One or two sentences. Required. -->
+
+Fixes #<!-- issue number -->
+
+## Why?
+
+<!-- The problem this solves. Link the issue or discussion. -->
+
+## How was it tested?
+
+<!-- Commands you ran and what you saw. New behavior needs a test. A bug fix needs a test that failed before the fix. -->
+
+- [ ] `python -m pytest -q` passes locally
+- [ ] `pre-commit run --all-files` passes locally (ruff + leak check)
+- [ ] I added or updated tests for this change
+- [ ] Sandbox: I ran the tests with Docker running (or say below why not)
+
+## Checklist
+
+- [ ] I was assigned to the linked issue before starting
+- [ ] This PR is small and does one thing
+- [ ] I updated docs (README, docstrings) if behavior changed
+- [ ] I added a line to `CHANGELOG.md` under "Unreleased" if users will notice the change
+- [ ] Each new tool has a clear description (MCP clients show it to users)
+- [ ] No secrets, tokens or personal data in code, tests or logs
+
+## AI use
+
+<!-- AI tools are allowed. Being open about them is required. Tick exactly one of the first two boxes. -->
+
+- [ ] I did **not** use AI tools for this PR
+- [ ] I **used** AI tools (fill in the next line)
+
+AI tools and what they did: <!-- for example: "Claude Code drafted the test; I wrote the fix" -->
+
+- [ ] I read, understand and can explain every line in this PR, and I tested it myself
+````
+
 CI runs these checks on every PR: `lint` (ruff), `leak-scan`, `tests` (Python 3.11, 3.12, 3.13 on Ubuntu), `pr-checks`, and CodeQL. A maintainer approves CI runs for first-time contributors.
 
 Changes to tool names, tool arguments, or output shape break users' prompts. Call them out in the PR.
@@ -164,6 +227,14 @@ AI tools are allowed. This project is about contributing **well** with them, so 
 3. **Test it yourself.** Run the tests locally. Don't submit code you haven't run.
 4. **No low-effort AI PRs.** Mass changes nobody asked for, auto-generated "fixes" with no issue, unreviewed AI output, or PRs opened by an agent with no human review will be closed.
 5. **You own it.** You are responsible for the correctness and license of what you submit.
+
+**If an AI tool or agent opens the PR for you**, this is exactly what it should do:
+
+1. Open the PR with `gh pr create --template PULL_REQUEST_TEMPLATE.md`, or paste the [PR template](#pr-template-copy-and-paste) into the description. Keep every heading.
+2. Use a Conventional Commit title and fill in "What does this PR do?", "Why?" and "How was it tested?" with what really happened. Say which checks were **not** run and why.
+3. Tick "I **used** AI tools" and fill in "AI tools and what they did:".
+4. Tick only the boxes that are true. Leave the rest empty.
+5. **Leave the last box empty:** "I read, understand and can explain every line in this PR, and I tested it myself". Only the human can promise that. `pr-checks` stays red until the human reviews the change and ticks it. This is on purpose.
 
 PRs that skip disclosure may be closed. It's not a punishment; it keeps review time fair for everyone.
 
