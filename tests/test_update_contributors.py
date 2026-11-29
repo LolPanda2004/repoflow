@@ -37,13 +37,15 @@ def test_ties_keep_first_merge_order():
     assert [p["login"] for p in people] == ["amy", "zed"]
 
 
-def test_render_escapes_titles_and_shows_counts():
-    people = uc.group_contributors([_pr(7, "eve", "2026-01-01", title='<script>&"x"')])
+def test_render_shows_only_icons():
+    people = uc.group_contributors(
+        [_pr(7, "eve", "2026-01-01", title="secret title"), _pr(8, "<x>", "2026-01-02")]
+    )
     svg = uc.render_svg(people, {"eve": "AAAA"})
-    assert "<script>" not in svg
-    assert "&lt;script&gt;&amp;" in svg
-    assert "@eve" in svg and "1 PR merged" in svg
     assert "data:image/png;base64,AAAA" in svg
+    assert "secret title" not in svg and "PR merged" not in svg
+    assert "<text" not in svg
+    assert "&lt;x&gt;" in svg and "<x>" not in svg
 
 
 def test_render_empty_is_valid():
