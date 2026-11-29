@@ -1,10 +1,10 @@
-"""Draw the README contributors card: avatar, name and merged PRs for each contributor.
+"""Draw the README contributors card: one round profile icon per contributor with a merged PR.
 
 Run by .github/workflows/contributors.yml after each push to main. Standard library only.
 
     python scripts/update_contributors.py OWNER/REPO OUT.svg
 
-GITHUB_TOKEN is used if set. PR titles come from users, so all text is XML-escaped.
+GITHUB_TOKEN is used if set. Logins are XML-escaped.
 """
 
 from __future__ import annotations
@@ -17,10 +17,8 @@ import urllib.request
 from xml.sax.saxutils import escape
 
 API = "https://api.github.com"
-COLS = 3
-CARD_W, CARD_H, GAP = 300, 132, 12
-MAX_TITLES = 3
-TITLE_CHARS = 38
+COLS = 12
+SIZE, GAP = 64, 12
 
 
 def _get(url: str) -> bytes:
@@ -60,42 +58,29 @@ def group_contributors(prs: list[dict]) -> list[dict]:
     return sorted(people.values(), key=lambda p: (-len(p["prs"]), order.index(p["login"])))
 
 
-def _short(text: str, n: int = TITLE_CHARS) -> str:
-    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
-
-
 def render_svg(contributors: list[dict], avatars: dict[str, str]) -> str:
+    """A grid of round avatars, no text. Order: most merged PRs first."""
+    cols = max(1, min(COLS, len(contributors)))
     rows = max(1, -(-len(contributors) // COLS))
-    width = COLS * CARD_W + (COLS - 1) * GAP
-    height = rows * CARD_H + (rows - 1) * GAP
+    width = cols * SIZE + (cols - 1) * GAP
+    height = rows * SIZE + (rows - 1) * GAP
+    r = SIZE // 2
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">',
-        "<style>.n{font-size:15px;font-weight:600;fill:#0969da}.c{font-size:12px;fill:#57606a}"
-        ".t{font-size:12px;fill:#24292f}"
-        "@media (prefers-color-scheme:dark){.n{fill:#58a6ff}.c{fill:#8b949e}.t{fill:#c9d1d9}"
-        ".b{fill:#161b22;stroke:#30363d}}</style>",
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
     ]
     for i, person in enumerate(contributors):
-        x = (i % COLS) * (CARD_W + GAP)
-        y = (i // COLS) * (CARD_H + GAP)
+        x = (i % COLS) * (SIZE + GAP)
+        y = (i // COLS) * (SIZE + GAP)
         login = escape(person["login"])
-        n = len(person["prs"])
-        out.append(f'<g transform="translate({x},{y})">')
-        out.append(
-            f'<rect class="b" width="{CARD_W}" height="{CARD_H}" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>'
-        )
-        out.append(f'<clipPath id="a{i}"><circle cx="36" cy="36" r="22"/></clipPath>')
+        out.append(f'<g transform="translate({x},{y})"><title>@{login}</title>')
+        out.append(f'<clipPath id="a{i}"><circle cx="{r}" cy="{r}" r="{r}"/></clipPath>')
         if person["login"] in avatars:
             out.append(
-                f'<image href="data:image/png;base64,{avatars[person["login"]]}" x="14" y="14" '
-                f'width="44" height="44" clip-path="url(#a{i})"/>'
+                f'<image href="data:image/png;base64,{avatars[person["login"]]}" '
+                f'width="{SIZE}" height="{SIZE}" clip-path="url(#a{i})"/>'
             )
-        out.append(f'<text class="n" x="70" y="32">@{login}</text>')
-        out.append(f'<text class="c" x="70" y="50">{n} PR{"s" if n != 1 else ""} merged</text>')
-        for j, pr in enumerate(person["prs"][-MAX_TITLES:][::-1]):
-            line = escape(f"#{pr['number']} {_short(pr['title'])}")
-            out.append(f'<text class="t" x="14" y="{80 + j * 17}">{line}</text>')
+        else:
+            out.append(f'<circle cx="{r}" cy="{r}" r="{r}" fill="#d0d7de"/>')
         out.append("</g>")
     out.append("</svg>")
     return "\n".join(out) + "\n"
@@ -111,7 +96,7 @@ def main(argv: list[str]) -> int:
     for person in contributors:
         if person["avatar_url"]:
             sep = "&" if "?" in person["avatar_url"] else "?"
-            data = _get(f"{person['avatar_url']}{sep}s=88")
+            data = _get(f"{person['avatar_url']}{sep}s=128")
             avatars[person["login"]] = base64.b64encode(data).decode("ascii")
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(render_svg(contributors, avatars))
