@@ -10,6 +10,7 @@ Add your change under **Unreleased** when users will notice it.
 
 ### Added
 
+- Release workflow: publishing a GitHub release uploads `repoflow-mcp` to PyPI with trusted publishing (needs maintainer approval).
 - CONTRIBUTING.md: a visible checklist of what `pr-checks` needs, and a copy-and-paste PR template.
 - Contributors card in the README: a profile icon for everyone with a merged PR, redrawn by a GitHub Action after every merge (replaces contrib.rocks, which lagged behind).
 - Documentation for configuring RepoFlow Lite with other MCP clients, including stdio setup, Windows executable paths, and sandbox options.
