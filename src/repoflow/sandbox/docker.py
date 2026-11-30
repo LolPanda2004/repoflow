@@ -23,9 +23,12 @@ import uuid
 from collections.abc import Callable
 from pathlib import Path
 
+from dependency_groups import resolve
+
 from repoflow.core.config import sandbox_mode
 from repoflow.core.proc import SECRET_ENV, ProcResult, run
 from repoflow.core.workspace import RepoFlowError
+from repoflow.understand.scan import load_pyproject
 
 ENV_DIR = ".rfvenv"
 CONTAINER_ROOT = "/repo"
@@ -198,14 +201,35 @@ def run_sandboxed(
     raise RepoFlowError(_mode_error(mode))
 
 
-def _install(py: str, runner: Runner, extras: tuple[str, ...], extra_packages: tuple[str, ...]) -> ProcResult:
+def _install(
+    repo_root: Path, py: str, runner: Runner, extras: tuple[str, ...], extra_packages: tuple[str, ...]
+) -> ProcResult:
     target = "." + (f"[{','.join(extras)}]" if extras else "")
     r = runner([py, "-m", "pip", "install", "-q", "-e", target], 1800)
     if not r.ok and extras:  # extras may not exist; retry plain
         r = runner([py, "-m", "pip", "install", "-q", "-e", "."], 1800)
     pkgs = ["pytest", "coverage", *extra_packages]
-    r2 = runner([py, "-m", "pip", "install", "-q", *pkgs], 900)
-    return r2 if r.ok else r
+    if not r.ok:
+        return r
+    project = repo_root / "pyproject.toml"
+    if project.resolve().is_relative_to(repo_root.resolve()):
+        groups = load_pyproject(repo_root).get("dependency-groups", {})
+        if not isinstance(groups, dict):
+            raise RepoFlowError("Expected a [dependency-groups] table in pyproject.toml.")
+        selected = [name for name in groups if name.lower() in {"test", "tests", "dev"}]
+        if selected:
+            help_result = runner([py, "-m", "pip", "install", "--help"], 60)
+            if not help_result.ok:
+                return help_result
+            if "--group" in help_result.stdout.split():
+                for name in selected:
+                    pkgs.extend(["--group", name])
+            else:
+                try:
+                    pkgs.extend(resolve(groups, *selected))
+                except (LookupError, ValueError, TypeError) as err:
+                    raise RepoFlowError(f"Invalid dependency group in pyproject.toml: {err}") from err
+    return runner([py, "-m", "pip", "install", "-q", *pkgs], 900)
 
 
 def _ensure_local(repo_root: Path, extras: tuple[str, ...], extra_packages: tuple[str, ...]) -> ProcResult:
@@ -217,7 +241,7 @@ def _ensure_local(repo_root: Path, extras: tuple[str, ...], extra_packages: tupl
     def runner(cmd: list[str], t: int) -> ProcResult:
         return run(cmd, cwd=repo_root, timeout_s=t, unset_env=LOCAL_UNSET_ENV)
 
-    return _install(_local_python(repo_root), runner, extras, extra_packages)
+    return _install(repo_root, _local_python(repo_root), runner, extras, extra_packages)
 
 
 def _ensure_docker(repo_root: Path, extras: tuple[str, ...], extra_packages: tuple[str, ...]) -> ProcResult:
@@ -232,7 +256,7 @@ def _ensure_docker(repo_root: Path, extras: tuple[str, ...], extra_packages: tup
     def runner(cmd: list[str], t: int) -> ProcResult:
         return _run_docker(cmd, repo_root, t, network=True)
 
-    return _install(python_exe(repo_root), runner, extras, extra_packages)
+    return _install(repo_root, python_exe(repo_root), runner, extras, extra_packages)
 
 
 def ensure_env(
